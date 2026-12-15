@@ -20,6 +20,7 @@ A Home Assistant dashboard card that shows Australian bushfire boundaries and in
 - [Data sources and credits](#data-sources-and-credits)
 - [Troubleshooting](#troubleshooting)
 - [Limitations](#limitations)
+- [Building from source](#building-from-source)
 - [Licence](#licence)
 
 ---
@@ -105,8 +106,7 @@ The incident points (the dots for individual incidents) need the feeds below. Qu
 ## Requirements
 
 - **Home Assistant**, recent enough to support custom Lovelace cards and the sections dashboard.
-- **A browser with internet access.** The card loads its map library and data directly in the browser, from these hosts:
-  - `unpkg.com` (MapLibre GL library)
+- **A browser with internet access.** The map library is included in the card file, so it is not downloaded separately. The card loads map data directly in the browser, from these hosts:
   - `tiles.openfreemap.org` (map styles and fonts)
   - `services-ap1.arcgis.com` (fire boundaries)
   - `maps.dwd.de` (wind)
@@ -146,7 +146,7 @@ From Home Assistant 2026.11, HACS is built in as the **Marketplace**, found unde
 2. Search for **Fire Globe Card** and open it, then select **Install**.
 3. Reload your browser (see [Clearing the cache](#clearing-the-cache)).
 
-If the card is not in the catalog, use the Marketplace's option to add a custom repository from a link, and enter `https://github.com/<your-username>/fire-globe-card`.
+If the card is not in the catalog, use the Marketplace's option to add a custom repository from a link, and enter `https://github.com/caitotheonlypotato/fire-globe-card`.
 
 The Marketplace only installs a repository laid out as a dashboard card. The repository must contain:
 
@@ -158,9 +158,7 @@ README.md                 with at least one screenshot
 
 The repository must be public on GitHub. If the install fails with a message about `hacs.json` or the file name, use the manual install below.
 
-If you are on Home Assistant 2026.10 or older, use HACS instead. Add `https://github.com/<your-username>/fire-globe-card` as a custom repository with category **Dashboard**, then download the card from HACS.
-
-The Marketplace or HACS adds the card to your Lovelace resources automatically.
+The Marketplace adds the card to your Lovelace resources automatically.
 
 ### Option B: Manual install (any version)
 
@@ -233,7 +231,7 @@ geo_location:
 
 The DataQuoll (Aus EmergencyAPI) feed is not built into Home Assistant, so its integration must be installed first. Unlike Queensland and NSW, it is not added through `configuration.yaml`:
 
-1. Install the EmergencyAPI integration from **Settings → Marketplace** (on Home Assistant 2026.11 or newer), or through HACS on older versions, then restart Home Assistant. If it is not in the catalog, add its GitHub repository as a custom repository.
+1. Install the EmergencyAPI integration from **Settings → Marketplace**, then restart Home Assistant. If it is not in the catalog, add its GitHub repository as a custom repository.
 2. Get a free API key from [emergencyapi.com/signup](https://emergencyapi.com/signup). The free key allows 5,000 requests per day.
 3. Go to **Settings → Devices & services → Add integration**, search for the EmergencyAPI integration, and enter your key.
 
@@ -405,7 +403,7 @@ The card shows these credits under the map, and only for sources that are curren
 | OpenFreeMap / OpenMapTiles | Dark, light, bright, positron styles | © OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors |
 | OpenTopoMap | Topographic style | © OpenTopoMap, CC-BY-SA |
 | Esri | Shaded relief and satellite styles | Tiles © Esri |
-| MapLibre GL JS 5.0.0 | Map library | BSD 3-Clause |
+| MapLibre GL JS 5.0.0 | Map library, included in the card file | BSD 3-Clause |
 
 Check each source's current terms before reusing its data, especially if you redistribute screenshots or build on the card. The card shows the credits above so that users see them while using it. Please keep those credits if you modify the card.
 
@@ -416,8 +414,8 @@ Check each source's current terms before reusing its data, especially if you red
 **The card shows "Custom element doesn't exist" or nothing at all**
 The resource is not loaded. Check **Settings → Dashboards → Resources** for the URL, make sure the type is **JavaScript module**, and clear your browser cache.
 
-**The map is grey or blank, and the details panel says the map library failed**
-The browser could not load MapLibre from `unpkg.com`. Check internet access and any firewall or ad-blocker that might block `unpkg.com`. Open the browser console (F12) for the exact error.
+**The map is grey or blank**
+The map library is part of the card file, so this is usually a blocked map style or data host. See **The map loads but the basemap is blank** below. Open the browser console (F12) for the exact error.
 
 **The map loads but the basemap is blank**
 The map style host (`tiles.openfreemap.org`) is blocked, or your chosen style (for example Esri satellite) is unavailable. Try another map style, or check the browser console.
@@ -454,8 +452,21 @@ Save the dashboard and reload the browser. For a new version of the card, clear 
 
 ---
 
+## Building from source
+
+The repository holds the unbundled card in `src/fire-globe-card.js`. `dist/fire-globe-card.js`, the file Home Assistant loads, is built from it with [esbuild](https://esbuild.github.io/), which also bundles MapLibre GL JS 5.0.0 into the file.
+
+```bash
+npm install
+npm run build
+```
+
+The build writes `dist/fire-globe-card.js` and keeps MapLibre's BSD 3-Clause licence text in the file header.
+
+---
+
 ## Licence
 
-This project is licensed under the MIT Licence. See [LICENSE](LICENSE).
+This project is licensed under the MIT Licence. See [LICENSE](LICENSE). The built card file also includes MapLibre GL JS, which is licensed under the BSD 3-Clause Licence. Its notice is in the header of `dist/fire-globe-card.js`.
 
 Third-party data and libraries keep their own licences, as listed in [Data sources and credits](#data-sources-and-credits).
