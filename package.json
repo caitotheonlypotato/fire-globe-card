@@ -1,0 +1,16 @@
+{
+  "name": "fire-globe-card",
+  "version": "1.0.0",
+  "description": "Home Assistant dashboard card showing Australian bushfire boundaries and incidents on a globe or flat map.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "maplibre-gl": "5.0.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
