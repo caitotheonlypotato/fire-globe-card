@@ -1,7 +1,7 @@
 import maplibregl from "maplibre-gl";
 import maplibreCss from "maplibre-gl/dist/maplibre-gl.css";
 
-const CARD_VERSION = "v42";
+const CARD_VERSION = "1.1.2";
 
 // Fixed circle size for incident points (they have no area), in pixels.
 const POINT_RADIUS_PX = 7;
@@ -888,6 +888,11 @@ class FireGlobeCard extends HTMLElement {
     return this._config.details_position === "overlay";
   }
 
+  // Phones and narrow dashboard columns: the overlay becomes a full-width sheet.
+  _isNarrow() {
+    return this.clientWidth > 0 && this.clientWidth < 600;
+  }
+
   _syncBasemapSelect() {
     if (this._basemapSelect) this._basemapSelect.value = this._config.basemap || RENDER_DEFAULTS.basemap;
   }
@@ -969,19 +974,20 @@ class FireGlobeCard extends HTMLElement {
     if (!d || !map || !wrap) return;
     if (this._isOverlay()) {
       if (d.parentElement !== map) map.appendChild(d);
-      d.style.cssText = `position:absolute;width:${OVERLAY_WIDTH_PX}px;max-width:45%;max-height:45%;
+      const narrow = this._isNarrow();
+      d.style.cssText = `position:absolute;width:${narrow ? "calc(100% - 16px)" : `${OVERLAY_WIDTH_PX}px`};max-width:${narrow ? "none" : "45%"};max-height:${narrow ? "35%" : "45%"};
         box-sizing:border-box;padding:6px 8px;border-radius:8px;z-index:4;resize:both;
         background:rgba(0,0,0,.72);color:#fff;font-size:12px;line-height:1.4;overflow:auto;`;
       // Hidden until a fire is selected, unless there is a status message to show.
       d.style.display = this._selected || this._status || this._windStatus ? "" : "none";
       const saved = this._loadPanelLayout();
-      if (saved.width > 0 && saved.height > 0) {
+      if (!narrow && saved.width > 0 && saved.height > 0) {
         d.style.width = `${saved.width}px`;
         d.style.height = `${saved.height}px`;
         d.style.maxWidth = "100%";
         d.style.maxHeight = "95%";
       }
-      if (!this._overlayPos && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+      if (!narrow && !this._overlayPos && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
         this._overlayPos = { left: saved.left, top: saved.top };
       }
       this._placeOverlay();
@@ -1129,18 +1135,20 @@ class FireGlobeCard extends HTMLElement {
              style="position:absolute;top:8px;left:8px;z-index:6;padding:4px 10px;
              border:none;border-radius:6px;background:rgba(20,20,20,.85);color:#eee;
              font-size:12px;cursor:pointer;">Set as default view</button>
+        <div class="fgc-tr" style="position:absolute;top:8px;right:8px;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
         <select class="fgc-basemap" title="Map style"
-             style="position:absolute;top:8px;right:8px;z-index:6;max-width:55%;padding:4px 8px;
+             style="max-width:55%;padding:4px 8px;
              border:none;border-radius:6px;background:rgba(20,20,20,.85);color:#eee;font-size:12px;
              cursor:pointer;">
           ${BASEMAP_OPTIONS.map((o) => `<option value="${o.value}">${o.label}</option>`).join("")}
         </select>
         <label class="fgc-panel-toggle" title="Show the details panel on the map"
-             style="position:absolute;top:38px;right:8px;z-index:6;display:flex;align-items:center;gap:4px;
+             style="display:flex;align-items:center;gap:4px;
              padding:3px 8px;border-radius:6px;background:rgba(20,20,20,.85);color:#eee;font-size:12px;
              cursor:pointer;">
           <input type="checkbox" style="margin:0;cursor:pointer;"> Panel on map
         </label>
+        </div>
         <button class="fgc-reset" title="Reset to the card's default view"
              style="position:absolute;top:40px;left:8px;z-index:6;padding:4px 10px;
              border:none;border-radius:6px;background:rgba(20,20,20,.85);color:#eee;
@@ -1216,7 +1224,7 @@ class FireGlobeCard extends HTMLElement {
     this.querySelector(".fgc-reset").onclick = () => this._resetView();
     this._map.addControl(
       new maplibregl.NavigationControl({ showCompass: false }),
-      "top-right"
+      "bottom-left"
     );
 
 
@@ -1956,7 +1964,7 @@ class FireGlobeCard extends HTMLElement {
   }
 
   _handleHover(e) {
-    if (!this._config.show_hover) return;
+    if (!this._config.show_hover || window.matchMedia("(hover: none)").matches) return;
     try {
       const feature = this._featureAt(e.point);
       this._map.getCanvas().style.cursor = feature ? "pointer" : "";
@@ -1988,6 +1996,7 @@ class FireGlobeCard extends HTMLElement {
   }
 
   _handleClick(e) {
+    this._hideHover();
     try {
       const feature = this._featureAt(e.point);
       if (!feature) return;
