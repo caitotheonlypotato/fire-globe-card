@@ -60,13 +60,13 @@ A Home Assistant dashboard card that shows Australian bushfire boundaries and in
 ### Map and navigation
 - Globe or flat (Mercator) projection.
 - Seven map styles, switchable from the map itself: Dark streets, Light streets, Bright streets, Minimal grey, Topographic, Shaded relief, and Satellite.
-- Hover tooltip with name, type, area, state, agency and capture date (can be turned off).
+- Hover tooltip with name, type, area, state, agency and capture date (can be turned off). Shown on devices with a mouse. Touch screens use the details panel instead, so a tap does not leave a second box on the map.
 - **Set as default view** saves the current zoom and centre in your browser. **Reset view** returns to it.
 - Editor values for centre and zoom override the saved view, so you can set one default for every device.
 
 ### Details panel
 - Click any fire or incident to see its details: name, type, ignition date, capture date and method, area, perimeter, state, agency, and more.
-- Show the panel **below the map**, or as a **draggable, resizable overlay on the map** with a "Panel on map" toggle. The overlay's size and position are remembered in your browser.
+- Show the panel **below the map**, or as a **draggable, resizable overlay on the map** with a "Panel on map" toggle. The overlay's size and position are remembered in your browser. On narrow screens (under 600 px wide), the overlay becomes a full-width sheet along the bottom of the map.
 - Turn click-to-details off if you only want the hover.
 
 ### Refresh and status
@@ -331,9 +331,9 @@ aus_event_types:
 
 | Key | Default | Meaning |
 |---|---|---|
-| `show_hover` | `true` | Tooltip when hovering over a fire |
+| `show_hover` | `true` | Tooltip when hovering over a fire (mouse only; not shown on touch screens) |
 | `show_details` | `true` | Fill the details panel when a fire is clicked |
-| `details_position` | `below` | `below` the map, or `overlay` (on the map, draggable) |
+| `details_position` | `below` | `below` the map, or `overlay` (on the map, draggable; a full-width bottom sheet on narrow screens) |
 | `details_height` | `0` | Maximum panel height in pixels. `0` means the panel grows to fit. |
 
 **Wind**
@@ -379,9 +379,9 @@ Pan and zoom the map to where you want it, then click **Set as default view**. T
 ## Using the card
 
 - **Click** a fire or incident to show its details. Click ✕ to clear the selection.
-- **Hover** over a fire to see a quick summary.
-- **Drag** on the map to pan, and use the mouse wheel or pinch to zoom. The map's own controls (top right) handle zoom and compass.
-- Use the **map style** menu (top right of the map) to change the basemap. This choice is saved in your browser.
+- **Hover** over a fire to see a quick summary (mouse only; on touch screens, tap a fire to see its details in the panel).
+- **Drag** on the map to pan, and use the mouse wheel or pinch to zoom. The zoom buttons are at the bottom left of the map.
+- Use the **map style** menu (top right of the map) to change the basemap. This choice is saved in your browser. The menu and the **Panel on map** toggle are stacked together in the top right, so they never overlap.
 - Use **Panel on map** to move the details panel onto the map. You can drag it by its header and resize it from the bottom-right corner.
 - Use **Reset view** to return to your saved default view.
 
