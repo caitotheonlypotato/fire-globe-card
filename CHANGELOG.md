@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.3
+
+Fixes the map not resizing after the card is removed and re-added to a dashboard.
+
+### Fixed
+- **Map ignoring size changes after re-attach.** When Home Assistant removed the card from the page and put it back, the map stopped following changes to its container size. The map now starts watching its size again when the card is reconnected.
+
 ## 1.1.2
 
 Layout and touch fixes for the map controls and the details panel.
