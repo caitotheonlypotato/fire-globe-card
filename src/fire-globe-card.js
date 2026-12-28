@@ -1,7 +1,7 @@
 import maplibregl from "maplibre-gl";
 import maplibreCss from "maplibre-gl/dist/maplibre-gl.css";
 
-const CARD_VERSION = "1.1.2";
+const CARD_VERSION = "1.1.3";
 
 // Fixed circle size for incident points (they have no area), in pixels.
 const POINT_RADIUS_PX = 7;
@@ -859,6 +859,8 @@ class FireGlobeCard extends HTMLElement {
 
   connectedCallback() {
     placeListeners.add(this._onPlaceUpdate);
+    // disconnectedCallback stops the map size observer, so start it again when the card is re-attached.
+    if (this._mapSizeObserver && this._mapEl) this._mapSizeObserver.observe(this._mapEl);
     if (this._loaded) {
       if (!this._timer) this._startRefresh();
       if (!this._windTimer && this._config.show_wind) this._applyWind();
@@ -1204,6 +1206,7 @@ class FireGlobeCard extends HTMLElement {
 
     const view = this._startView();
     const mapEl = this.querySelector(".fgc-map");
+    this._mapEl = mapEl;
     this._map = new maplibregl.Map({
       container: mapEl,
       style: buildStyle(this._config.basemap),
